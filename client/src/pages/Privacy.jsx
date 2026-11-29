@@ -39,6 +39,10 @@ export default function Privacy() {
           Aap ki request aik online database service par mehfooz hoti hai. Is
           tak sirf Tadabbur Trust chalane wale ki raseei hai.
         </p>
+        <p>
+          Spam rokne ke liye aap ke internet address ka aik chhupa hua code sirf
+          aik ghante ke liye rakha jata hai. Aap ka asal address save nahi hota.
+        </p>
 
         <h2>WhatsApp</h2>
         <p>

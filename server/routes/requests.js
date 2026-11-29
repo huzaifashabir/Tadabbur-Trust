@@ -1,30 +1,41 @@
 import { Router } from "express";
-import rateLimit from "express-rate-limit";
+import { createHash } from "node:crypto";
 import QuranRequest from "../models/QuranRequest.js";
+import RateHit from "../models/RateHit.js";
 
 const router = Router();
 
-// Spam protection: 5 requests per hour for each visitor (IP address).
-const limiter = rateLimit({
-  windowMs: 60 * 60 * 1000, // one hour, in milliseconds
-  limit: 5,
-  standardHeaders: true,
-  legacyHeaders: false,
-  // IMPROVEMENT: requests that fail (wrong data, status 400 or more) do NOT use up
-  // the 5. Many people in Pakistan share one mobile-network address, so we only
-  // count real, successful requests. Otherwise one person's typos could block others.
-  skipFailedRequests: true,
-  message: {
-    message:
-      "Aap ne bohat zyada requests bhej di hain. Barah-e-meherbani thori der baad dobara koshish karein.",
-  },
-});
-
+const LIMIT = 5; // requests allowed...
+const WINDOW_MS = 60 * 60 * 1000; // ...per hour, per visitor
 const MAX_QUANTITY = 100000; // only a guard against typing mistakes
 
-// IMPROVEMENT: only accept real text. The original used String(value), so a
-// sneaky {"address": {"a":1}} became "[object Object]" (15 letters) and passed the
-// check. Now anything that is not a string becomes "" and fails.
+// A scrambled code of the visitor's IP address. We never store the real address.
+const visitorKey = (req) =>
+  createHash("sha256")
+    .update("tt:" + req.ip)
+    .digest("hex");
+
+// Spam limit: stop a visitor who already had 5 requests saved in the last hour.
+async function limiter(req, res, next) {
+  try {
+    const since = new Date(Date.now() - WINDOW_MS);
+    const used = await RateHit.countDocuments({
+      key: visitorKey(req),
+      createdAt: { $gte: since },
+    });
+    if (used >= LIMIT) {
+      return res.status(429).json({
+        message:
+          "Aap ne bohat zyada requests bhej di hain. Barah-e-meherbani thori der baad dobara koshish karein.",
+      });
+    }
+    next();
+  } catch (err) {
+    next(err);
+  }
+}
+
+// Only accept real text (an object or a number becomes "" and fails the checks)
 const text = (v) => (typeof v === "string" ? v.trim() : "");
 
 function validate(body) {
@@ -36,7 +47,6 @@ function validate(body) {
   const additionalDetails = text(body.additionalDetails);
   const quantity = body.quantity;
 
-  // \p{L} = any letter in any language (so Urdu names work), \p{M} = marks on letters
   if (
     name.length < 2 ||
     name.length > 100 ||
@@ -45,7 +55,6 @@ function validate(body) {
     errors.name = "Barah-e-meherbani apna sahi naam likhein.";
   }
 
-  // "+" then 8 to 15 digits. Pakistan (+92) must be exactly 10 digits after it.
   const phoneOk =
     /^\+\d{8,15}$/.test(phone) &&
     (!phone.startsWith("+92") || /^\+92\d{10}$/.test(phone));
@@ -82,7 +91,7 @@ function validate(body) {
   };
 }
 
-// POST /api/requests  (the limiter runs first, then our function)
+// POST /api/requests
 router.post("/", limiter, async (req, res, next) => {
   try {
     const { errors, clean } = validate(req.body || {});
@@ -92,8 +101,7 @@ router.post("/", limiter, async (req, res, next) => {
         .json({ message: "Form mein kuch ghalatiyan hain.", errors });
     }
 
-    // Duplicate protection: the same request in the last 2 minutes
-    // (double tap, two tabs) is not saved twice. We just say "saved".
+    // Duplicate protection: the same request in the last 2 minutes is not saved twice.
     const twoMinutesAgo = new Date(Date.now() - 2 * 60 * 1000);
     const duplicate = await QuranRequest.findOne({
       phone: clean.phone,
@@ -102,19 +110,26 @@ router.post("/", limiter, async (req, res, next) => {
       createdAt: { $gte: twoMinutesAgo },
     });
     if (duplicate) {
-      return res
-        .status(200)
-        .json({
-          message: "Request already saved.",
-          id: duplicate._id,
-          duplicate: true,
-        });
+      return res.status(200).json({
+        message: "Request already saved.",
+        id: duplicate._id,
+        duplicate: true,
+      });
     }
 
     const saved = await QuranRequest.create(clean);
+
+    // Count this saved request against the visitor's limit. If counting fails,
+    // the request is still saved, so we only log the problem.
+    try {
+      await RateHit.create({ key: visitorKey(req) });
+    } catch (err) {
+      console.error("Could not record rate hit:", err.message);
+    }
+
     res.status(201).json({ message: "Request saved.", id: saved._id });
   } catch (err) {
-    next(err); // sends the problem to the error handler in index.js
+    next(err);
   }
 });
 

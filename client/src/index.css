@@ -1,0 +1,1048 @@
+/* ================= PART 1: base, buttons, header, footer ================= */
+
+/* CSS variables: change a colour here and it changes everywhere */
+:root {
+  --green: #0a6b47;
+  --green-deep: #064430;
+  --green-ink: #03271b;
+  --mint: #eaf5ef;
+  --paper: #ffffff;
+  --gold: #d4af37;
+  --gold-deep: #8a6d0b;
+  --ink: #0f2a20;
+  --muted: #4d675b;
+  --line: #cfe3d8;
+  --error: #b3261e;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --arabic: "Amiri", "Traditional Arabic", serif;
+  --radius: 8px;
+  /* Faint eight-pointed star pattern, used lightly on green areas later */
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.07' stroke-width='1.3'%3E%3Crect x='22' y='22' width='44' height='44'/%3E%3Crect x='22' y='22' width='44' height='44' transform='rotate(45 44 44)'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* box-sizing: padding stays inside the width, so layouts do not overflow */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  font-family: var(--body);
+  font-size: 1.125rem;
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+img {
+  max-width: 100%;
+  display: block;
+}
+a {
+  color: inherit;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  margin: 0 0 0.55em;
+}
+h1 {
+  font-size: clamp(2.6rem, 8vw, 5.2rem);
+} /* clamp = smallest, flexible, biggest size */
+h2 {
+  font-size: clamp(1.9rem, 4.6vw, 3rem);
+}
+h3 {
+  font-size: 1.3rem;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+p {
+  margin: 0 0 1em;
+}
+.arabic {
+  font-family: var(--arabic);
+}
+
+/* Keyboard focus ring (shows when someone uses the Tab key) */
+:focus-visible {
+  outline: 3px solid #d98a00;
+  outline-offset: 3px;
+}
+.hero :focus-visible,
+.site-footer :focus-visible,
+.quote-section :focus-visible,
+.share-section :focus-visible,
+.trust-strip :focus-visible {
+  outline-color: var(--gold);
+}
+
+/* IMPROVEMENT: the header sticks to the top, so it would cover the top of the
+   form after "scroll to request". This leaves room for it. */
+[id] {
+  scroll-margin-top: 84px;
+}
+
+.container {
+  width: min(1120px, 100% - 2.5rem);
+  margin-inline: auto;
+}
+.narrow {
+  width: min(720px, 100% - 2.5rem);
+}
+.lead {
+  font-size: 1.22rem;
+  color: var(--muted);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.85rem 1.5rem;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  font: 700 1rem/1.2 var(--body);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.btn-small {
+  padding: 0.6rem 1.1rem;
+  font-size: 0.95rem;
+}
+.btn-large {
+  padding: 1.05rem 2rem;
+  font-size: 1.12rem;
+}
+.btn-block {
+  width: 100%;
+}
+.btn-gold {
+  background: var(--gold);
+  color: var(--green-ink);
+}
+.btn-gold:hover {
+  background: #e3c04f;
+}
+.btn-green {
+  background: var(--green);
+  color: #fff;
+}
+.btn-green:hover:not(:disabled) {
+  background: var(--green-deep);
+}
+.btn-outline {
+  border-color: var(--green);
+  color: var(--green);
+  background: transparent;
+}
+.btn-outline:hover {
+  background: var(--green);
+  color: #fff;
+}
+.btn-outline-light {
+  border-color: rgba(255, 255, 255, 0.7);
+  color: #fff;
+  background: transparent;
+}
+.btn-outline-light:hover {
+  background: #fff;
+  color: var(--green-deep);
+}
+
+/* Header: light, so the green hero stands out below it */
+.site-header {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 68px;
+  gap: 1rem;
+}
+.brand {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.45rem;
+  letter-spacing: -0.03em;
+  color: var(--green-deep);
+  text-decoration: none;
+}
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.7rem;
+  font-weight: 600;
+}
+.main-nav a {
+  text-decoration: none;
+  padding: 0.3rem 0;
+  border-bottom: 3px solid transparent;
+}
+.main-nav a:hover {
+  border-bottom-color: var(--line);
+}
+.main-nav a.active {
+  border-bottom-color: var(--gold);
+} /* NavLink adds "active" to the current page */
+.menu-toggle {
+  display: none;
+  background: var(--green);
+  color: #fff;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.55rem 1.1rem;
+  font: 700 0.95rem var(--body);
+  cursor: pointer;
+}
+/* Footer */
+.site-footer {
+  background: var(--green-ink);
+  color: #cfe6dc;
+  padding-top: 3.2rem;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 0.6fr 1fr;
+  gap: 2.5rem;
+}
+.footer-brand {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.7rem;
+  letter-spacing: -0.03em;
+  color: #fff;
+  margin-bottom: 0.5rem;
+}
+.footer-text {
+  max-width: 42ch;
+  font-size: 1rem;
+}
+.footer-title {
+  color: var(--gold);
+  font-weight: 700;
+  margin-bottom: 0.6rem;
+}
+.footer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+.footer-list a {
+  text-decoration: none;
+}
+.footer-list a:hover {
+  text-decoration: underline;
+}
+.footer-bottom {
+  margin-top: 2.5rem;
+  padding: 1.2rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 0.95rem;
+  color: #94b8a8;
+}
+.footer-bottom p {
+  margin: 0;
+}
+
+/* Phone and tablet (screens up to 860px wide) */
+@media (max-width: 860px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 1.8rem;
+  }
+  .menu-toggle {
+    display: inline-block;
+  }
+  .main-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 0.4rem 1.25rem 1.3rem;
+  }
+  .main-nav.is-open {
+    display: flex;
+  }
+  .main-nav a {
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .main-nav .btn {
+    margin-top: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  } /* respects people who dislike animation */
+}
+/* ================= PART 2: hero, trust strip, steps, why, book info ================= */
+
+/* Hero */
+.hero {
+  background-color: var(--green-deep);
+  background-image: var(--star);
+  color: #fff;
+  padding: clamp(3rem, 8vw, 6.5rem) 0;
+  overflow: hidden;
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 3.5rem;
+  align-items: center;
+}
+.hero h1 {
+  color: #fff;
+  max-width: 11ch;
+}
+.hero-lead {
+  font-size: 1.25rem;
+  color: #d3eadf;
+  max-width: 50ch;
+  margin-bottom: 2rem;
+}
+.hero-book {
+  position: relative;
+  justify-self: center;
+  width: min(300px, 78%);
+  animation: rise 0.9s ease-out both;
+}
+/* the gold block behind the book */
+.hero-book::before {
+  content: "";
+  position: absolute;
+  inset: 18px -18px -18px 18px;
+  background: var(--gold);
+  border-radius: 6px;
+}
+.hero-book > * {
+  position: relative;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.book-photo {
+  width: 100%;
+  border-radius: 6px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+}
+.book-drawn {
+  aspect-ratio: 3 / 4;
+  width: 100%;
+  border-radius: 6px;
+  background: var(--green-ink);
+  border: 2px solid var(--gold);
+  box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.35),
+    inset 8px 0 0 rgba(0, 0, 0, 0.3);
+  display: grid;
+  place-items: center;
+  padding: 1.4rem;
+  text-align: center;
+}
+.book-drawn-inner {
+  display: grid;
+  gap: 0.8rem;
+  justify-items: center;
+  border: 1px solid var(--gold);
+  padding: 2rem 1rem;
+  width: 100%;
+  height: 100%;
+  align-content: center;
+}
+.book-drawn-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.9rem;
+  color: var(--gold);
+  line-height: 1.05;
+}
+.book-drawn-line {
+  width: 3rem;
+  height: 2px;
+  background: var(--gold);
+}
+.book-drawn-sub {
+  color: #d3eadf;
+}
+.book-drawn-author {
+  color: #fff;
+  font-weight: 700;
+}
+
+/* Trust strip */
+.trust-strip {
+  background: var(--gold);
+  color: var(--green-ink);
+}
+.trust-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem 1.5rem;
+  padding: 0.95rem 0;
+  margin: 0 auto;
+  font-weight: 700;
+}
+/* IMPROVEMENT: the "/ ''" part tells screen readers to skip the tick mark.
+   Browsers that do not know it ignore that line and use the line above it. */
+.trust-list li::before {
+  content: "✓ ";
+  content: "✓ " / "";
+}
+
+/* Sections */
+.page-section {
+  padding: clamp(3.2rem, 8vw, 6rem) 0;
+}
+.tint {
+  background: var(--mint);
+}
+
+.steps {
+  list-style: none;
+  counter-reset: step;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.5rem;
+  padding: 0;
+  margin: 2rem 0 0;
+}
+.steps li {
+  counter-increment: step;
+  border-top: 4px solid var(--green);
+  padding-top: 1.1rem;
+}
+.steps li::before {
+  content: counter(step);
+  display: block;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 3rem;
+  line-height: 1;
+  color: var(--gold-deep);
+  margin-bottom: 0.4rem;
+}
+.steps p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.why-section {
+  background: var(--green);
+  color: #fff;
+  padding: clamp(3.2rem, 8vw, 6rem) 0;
+}
+.why-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 3.5rem;
+  align-items: center;
+}
+.why-section h2 {
+  color: #fff;
+}
+.why-section p {
+  color: #def0e7;
+}
+.verse {
+  margin: 0;
+  padding: 2rem 0 2rem 2rem;
+  border-left: 5px solid var(--gold);
+}
+.verse .arabic {
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.7;
+  color: var(--gold);
+  margin-bottom: 0.4rem;
+}
+.verse-text {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  color: #fff !important;
+}
+.verse footer {
+  color: #bfe0d1;
+  font-size: 0.95rem;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3.5rem;
+  align-items: start;
+}
+.book-details {
+  margin: 0;
+  border-top: 4px solid var(--green);
+}
+.book-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.book-row dt {
+  color: var(--muted);
+}
+.book-row dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+/* ================= PART 3: purpose, adab, mission, quote, form layout, share, FAQ, phone ================= */
+
+.purpose-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 3.5rem;
+  align-items: center;
+}
+.counter-card {
+  background: var(--green-deep);
+  background-image: var(--star);
+  color: #fff;
+  border-radius: 14px;
+  padding: 2.2rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  border-bottom: 6px solid var(--gold);
+}
+.counter-number {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(4rem, 10vw, 6rem);
+  line-height: 0.9;
+  margin: 0;
+  color: var(--gold);
+}
+.counter-title {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.45rem;
+  margin: 0 0 0.3rem;
+}
+.counter-note {
+  margin: 0;
+  color: #d3eadf;
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+
+.adab-grid {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 3.5rem;
+  align-items: start;
+}
+.adab-grid > div:first-child {
+  position: sticky;
+  top: 100px;
+}
+.adab-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.adab-list li {
+  padding: 1.2rem 0 1.2rem 1.4rem;
+  border-left: 4px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  transition: border-color 0.15s;
+}
+.adab-list li:hover {
+  border-left-color: var(--gold);
+}
+.adab-list li:first-child {
+  padding-top: 0;
+}
+.adab-list h3 {
+  margin-bottom: 0.25em;
+  color: var(--green-deep);
+}
+.adab-list p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.mv-section {
+  background: var(--mint);
+  padding: clamp(3rem, 7vw, 5rem) 0;
+}
+.mv-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.mv-block {
+  padding: 0 2.5rem;
+}
+.mv-block:first-child {
+  padding-left: 0;
+  border-right: 2px solid var(--gold);
+}
+.mv-block:last-child {
+  padding-right: 0;
+}
+.mv-block h2 {
+  font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+  color: var(--green-deep);
+}
+.mv-block p {
+  margin: 0;
+}
+
+.organizer {
+  padding: 1.6rem 0;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+}
+.organizer p {
+  margin: 0;
+  color: var(--muted);
+}
+.organizer strong {
+  color: var(--ink);
+}
+
+.quote-section {
+  background: var(--green-ink);
+  background-image: var(--star);
+  color: #fff;
+  padding: clamp(3.2rem, 8vw, 5.5rem) 0;
+  text-align: center;
+}
+.quote-section blockquote {
+  margin: 0;
+}
+.quote-section .arabic {
+  font-size: clamp(2rem, 5.5vw, 3rem);
+  line-height: 1.8;
+  color: var(--gold);
+  margin-bottom: 0.4rem;
+}
+.quote-text {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1.4rem, 3.4vw, 2rem);
+  line-height: 1.25;
+}
+.quote-section footer {
+  color: #a9cfbf;
+}
+
+/* Form area layout (the field styles come in the form step) */
+.form-wrap {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 3.5rem;
+  align-items: start;
+}
+.form-intro {
+  position: sticky;
+  top: 100px;
+}
+.form-card {
+  background: var(--paper);
+  border: 2px solid var(--green);
+  border-radius: 14px;
+  padding: clamp(1.4rem, 4vw, 2.3rem);
+  box-shadow: 8px 8px 0 var(--gold);
+}
+
+/* Share */
+.share-section {
+  background: var(--green);
+  background-image: var(--star);
+  color: #fff;
+  padding: clamp(2.6rem, 6vw, 4rem) 0;
+}
+.share-box {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 2.5rem;
+  align-items: center;
+}
+.share-box h2 {
+  color: #fff;
+  font-size: clamp(1.7rem, 3.6vw, 2.4rem);
+}
+.share-box p {
+  color: #def0e7;
+  margin: 0;
+}
+.share-actions {
+  display: grid;
+  gap: 0.8rem;
+}
+
+/* FAQ */
+.faq-list {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 1.8rem;
+}
+.faq-item {
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0 1.3rem;
+}
+.faq-item[open] {
+  border-color: var(--green);
+}
+.faq-item summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 1.05rem 0;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.faq-item summary::after {
+  content: "+";
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--green);
+}
+.faq-item[open] summary::after {
+  content: "−";
+}
+.faq-item p {
+  color: var(--muted);
+  padding-bottom: 0.4rem;
+}
+
+/* Sticky button: hidden on big screens, shown on phones below */
+.sticky-cta {
+  display: none;
+}
+
+/* Phone and tablet: everything becomes one column */
+@media (max-width: 860px) {
+  .hero-grid,
+  .info-grid,
+  .purpose-grid,
+  .form-wrap,
+  .why-grid,
+  .adab-grid,
+  .share-box {
+    grid-template-columns: 1fr;
+    gap: 2.2rem;
+  }
+  .hero-book {
+    order: -1;
+    width: min(210px, 56%);
+    margin-right: 18px;
+  } /* book goes ABOVE the text */
+  .form-intro,
+  .adab-grid > div:first-child {
+    position: static;
+  }
+  .steps {
+    grid-template-columns: 1fr;
+    gap: 1.8rem;
+  }
+  .mv-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .mv-block,
+  .mv-block:first-child,
+  .mv-block:last-child {
+    padding: 0;
+    border: 0;
+  }
+  .trust-list {
+    justify-content: flex-start;
+  }
+  .verse {
+    padding: 1rem 0 1rem 1.4rem;
+  }
+  .form-card {
+    box-shadow: 5px 5px 0 var(--gold);
+  }
+  .counter-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .sticky-cta {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 15;
+    padding: 0.7rem 1.1rem calc(0.7rem + env(safe-area-inset-bottom, 0px)); /* keeps clear of the iPhone bottom bar */
+    background: rgba(255, 255, 255, 0.97);
+    border-top: 1px solid var(--line);
+    transition: transform 0.25s ease;
+  }
+  .sticky-cta.is-hidden {
+    transform: translateY(110%);
+  } /* slides out of sight */
+  .site-footer {
+    padding-bottom: 4.5rem;
+  } /* so the sticky button never covers the footer */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-book {
+    animation: none;
+  }
+  .sticky-cta {
+    transition: none;
+  }
+}
+/* ================= PART 4: form and thank-you page ================= */
+
+.request-form {
+  display: grid;
+  gap: 1.25rem;
+}
+.field label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+.optional {
+  font-weight: 400;
+  color: var(--muted);
+}
+.request-form input[type="text"],
+.request-form input[type="tel"],
+.request-form textarea {
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: var(--mint);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.8rem 0.95rem;
+}
+.request-form textarea {
+  resize: vertical;
+}
+.request-form input:focus,
+.request-form textarea:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(10, 107, 71, 0.2);
+  background: #fff;
+}
+.request-form [aria-invalid="true"] {
+  border-color: var(--error);
+} /* red border on a wrong field */
+.field-error {
+  color: var(--error);
+  font-size: 0.97rem;
+  margin: 0.4rem 0 0;
+  font-weight: 500;
+}
+.form-alert {
+  background: #fdecea;
+  border: 2px solid var(--error);
+  color: #7a1510;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius);
+}
+.phone-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6rem;
+}
+.phone-code {
+  width: 5.5rem;
+}
+.phone-code-static {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 0.95rem;
+  min-height: 3.1rem;
+  background: var(--mint);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  font-weight: 700;
+}
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0.3rem 0;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--green);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.stepper {
+  display: inline-flex;
+  align-items: stretch;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--mint);
+}
+.stepper button {
+  width: 3.2rem;
+  font-size: 1.5rem;
+  border: 0;
+  background: var(--paper);
+  color: var(--green);
+  cursor: pointer;
+}
+.stepper button:hover:not(:disabled) {
+  background: var(--green);
+  color: #fff;
+}
+.stepper button:disabled {
+  color: #a9bdb3;
+  cursor: not-allowed;
+}
+.request-form .stepper input {
+  width: 5rem;
+  text-align: center;
+  border: 0;
+  border-radius: 0;
+  font-weight: 700;
+}
+.agree {
+  display: flex !important;
+  gap: 0.7rem;
+  align-items: flex-start;
+  font-weight: 400 !important;
+  cursor: pointer;
+}
+.agree input {
+  width: 1.35rem;
+  height: 1.35rem;
+  margin-top: 0.2rem;
+  accent-color: var(--green);
+  flex-shrink: 0;
+}
+.form-note {
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.97rem;
+}
+
+/* "Request saved" message (replaces the form after saving) */
+.sent-box {
+  background: var(--mint);
+  border-left: 6px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  display: grid;
+  gap: 1rem;
+}
+.sent-box:focus {
+  outline: none;
+} /* the box gets focus by code; a ring would look odd */
+.sent-box h3 {
+  color: var(--green-deep);
+  margin: 0;
+  font-size: 1.5rem;
+}
+.sent-box p {
+  margin: 0;
+}
+/* ================= PART 5: text pages, small phones ================= */
+
+.prose h1 {
+  font-size: clamp(2.3rem, 6vw, 3.6rem);
+  margin-bottom: 0.4em;
+}
+.prose h2 {
+  margin-top: 2.2rem;
+  font-size: 1.7rem;
+}
+.prose a {
+  color: var(--green);
+  font-weight: 600;
+}
+.prose a.btn {
+  color: #fff;
+} /* the button must keep its own colour */
+
+/* IMPROVEMENT: touch targets. The small "Change" button was too small to tap. */
+.link-btn {
+  min-height: 2.75rem;
+  padding: 0.3rem 0.4rem;
+}
+
+/* Very small phones (up to 420px wide) */
+@media (max-width: 420px) {
+  body {
+    font-size: 1.0625rem;
+  }
+  .container,
+  .narrow {
+    width: calc(100% - 2rem);
+  } /* a little more room for text */
+  .btn-large {
+    padding: 0.95rem 1.2rem;
+  }
+  .form-card {
+    padding: 1.2rem;
+    box-shadow: 4px 4px 0 var(--gold);
+  }
+  .phone-row {
+    grid-template-columns: 1fr;
+  } /* country code above the number */
+  .counter-card {
+    padding: 1.6rem;
+  }
+}

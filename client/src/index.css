@@ -317,7 +317,7 @@ p {
   background-color: var(--green-deep);
   background-image: var(--star);
   color: #fff;
-  padding: clamp(3rem, 8vw, 6.5rem) 0;
+  padding: clamp(1.5rem, 4vw, 3.2rem) 0;
   overflow: hidden;
 }
 .hero-grid {
@@ -343,15 +343,23 @@ p {
   animation: rise 0.9s ease-out both;
 }
 /* the gold block behind the book */
-.hero-book::before {
-  content: "";
-  position: absolute;
-  inset: 18px -18px -18px 18px;
-  background: var(--gold);
-  border-radius: 6px;
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 1.5rem;
+  align-items: center;
 }
-.hero-book > * {
+.hero h1 {
+  color: #fff;
+  max-width: 15ch;
+  font-size: clamp(2.6rem, 6.2vw, 4.8rem);
+  text-wrap: balance;
+}
+.hero-book {
   position: relative;
+  justify-self: center;
+  width: min(400px, 100%);
+  animation: rise 0.9s ease-out both;
 }
 @keyframes rise {
   from {
@@ -364,10 +372,20 @@ p {
   }
 }
 
+/* The picture fades out at all four edges, so it blends into the green hero
+   and no square box is visible. The book sits in the middle, so it stays sharp. */
 .book-photo {
   width: 100%;
-  border-radius: 6px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 10%, #000 90%, transparent),
+    linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 10%, #000 90%, transparent),
+    linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+  mask-composite: intersect;
 }
 .book-drawn {
   aspect-ratio: 3 / 4;
@@ -783,9 +801,9 @@ p {
   }
   .hero-book {
     order: -1;
-    width: min(210px, 56%);
-    margin-right: 18px;
-  } /* book goes ABOVE the text */
+    width: min(300px, 82%);
+    margin-block: -0.5rem;
+  }
   .form-intro,
   .adab-grid > div:first-child {
     position: static;

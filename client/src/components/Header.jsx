@@ -5,12 +5,13 @@ import useGoToRequest from "../lib/useGoToRequest.js";
 export default function Header() {
   const [open, setOpen] = useState(false); // is the phone menu open?
   const { pathname } = useLocation();
-  const goToRequest = useGoToRequest();
+  const goToRequest = useGoToRequest("request");
+  const goToDonate = useGoToRequest("donate");
 
   // Close the menu whenever the page changes
   useEffect(() => setOpen(false), [pathname]);
 
-  // IMPROVEMENT (keyboard users): the Escape key closes the open menu.
+  // The Escape key closes the open menu (for keyboard users)
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => e.key === "Escape" && setOpen(false);
@@ -21,7 +22,16 @@ export default function Header() {
   return (
     <header className="site-header">
       <div className="container header-row">
-        <Link to="/" className="brand">
+        <Link
+          to="/"
+          className="brand"
+          onClick={() => {
+            setOpen(false);
+            // Already on Home? The address does not change, so we scroll up ourselves.
+            // "auto" lets the CSS decide (smooth, or instant for people who prefer no animation).
+            if (pathname === "/") window.scrollTo({ top: 0, behavior: "auto" });
+          }}
+        >
           Tadabbur Trust
         </Link>
 
@@ -46,6 +56,16 @@ export default function Header() {
           </NavLink>
           <NavLink to="/about">About Us</NavLink>
           <NavLink to="/privacy">Privacy Policy</NavLink>
+          <button
+            type="button"
+            className="btn btn-outline btn-small"
+            onClick={() => {
+              setOpen(false);
+              goToDonate();
+            }}
+          >
+            Donate
+          </button>
           <button
             type="button"
             className="btn btn-gold btn-small"

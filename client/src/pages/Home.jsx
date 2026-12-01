@@ -6,7 +6,8 @@ import ShareBox from "../components/ShareBox.jsx";
 import StickyCta from "../components/StickyCta.jsx";
 import useGoToRequest from "../lib/useGoToRequest.js";
 import { ORGANIZER_NAME, SITE } from "../config.js";
-
+import usePageTitle from "../lib/usePageTitle.js";
+import DonateSection from "../components/DonateSection.jsx";
 // The texts live in lists at the top, so the page code below stays short.
 const TRUST = [
   "Quran muft",
@@ -60,6 +61,7 @@ const ADAB = [
 ];
 
 export default function Home() {
+  usePageTitle("Tadabbur Trust | Free Quran Pakistan");
   const goToRequest = useGoToRequest();
 
   return (
@@ -188,6 +190,8 @@ export default function Home() {
           <Counter />
         </div>
       </section>
+      {/* Support our work: donate Quran */}
+      <DonateSection />
 
       {/* Care of the Quran */}
       <section className="page-section" aria-labelledby="adab-title">

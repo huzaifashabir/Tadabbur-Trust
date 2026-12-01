@@ -1064,3 +1064,167 @@ p {
     padding: 1.6rem;
   }
 }
+/* ================= PART 6: donate section ================= */
+
+.donate-section {
+  background: var(--paper);
+}
+.narrow-text {
+  max-width: 62ch;
+}
+.donate-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 2.5rem;
+  align-items: start;
+  margin-top: 2rem;
+}
+
+.donate-card {
+  border: 2px solid var(--green);
+  border-radius: 14px;
+  padding: clamp(1.4rem, 4vw, 2rem);
+  box-shadow: 8px 8px 0 var(--gold);
+  background: var(--paper);
+}
+.donate-card h3 {
+  color: var(--green-deep);
+  font-size: 1.6rem;
+  margin-bottom: 0.2em;
+}
+.donate-price {
+  color: var(--muted);
+  margin: 0 0 1.3rem;
+}
+.donate-label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+/* The + / - box reuses ".stepper" from the form. This styles its number box here. */
+.donate-card .stepper input {
+  width: 5.5rem;
+  text-align: center;
+  border: 0;
+  border-radius: 0;
+  padding: 0.8rem 0.4rem;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--mint);
+}
+.donate-card .stepper input:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 3px rgba(10, 107, 71, 0.3);
+}
+
+.donate-total {
+  margin: 1.4rem 0 0;
+  padding: 1rem 1.2rem;
+  background: var(--mint);
+  border-left: 6px solid var(--gold);
+  border-radius: var(--radius);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.donate-total span {
+  color: var(--muted);
+  font-weight: 600;
+}
+.donate-total strong {
+  font-family: var(--display);
+  font-size: clamp(1.9rem, 5vw, 2.6rem);
+  color: var(--green-deep);
+  line-height: 1;
+}
+
+.account-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.2rem;
+}
+.account-card {
+  background: var(--mint);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 1.3rem 1.4rem;
+}
+.account-method {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.35rem;
+  color: var(--green-deep);
+  margin: 0 0 0.6rem;
+}
+.account-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.account-line span {
+  color: var(--muted);
+}
+.account-line strong {
+  overflow-wrap: anywhere;
+}
+.account-value {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+.account-number {
+  font-size: 1.2rem;
+  letter-spacing: 0.02em;
+}
+.copy-btn {
+  min-width: 6.5rem;
+}
+
+.donate-after {
+  margin-top: 1.2rem;
+  background: var(--mint);
+  border-left: 6px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 1.3rem;
+  display: grid;
+  gap: 1rem;
+}
+.donate-after p {
+  margin: 0;
+}
+.donate-note {
+  margin: 1.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.97rem;
+}
+
+@media (max-width: 860px) {
+  .donate-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .donate-card {
+    box-shadow: 5px 5px 0 var(--gold);
+  }
+}
+/* ================= PART 7: header with Donate button ================= */
+@media (min-width: 861px) and (max-width: 1100px) {
+  .main-nav {
+    gap: 1rem;
+    font-size: 1rem;
+  }
+  .brand {
+    font-size: 1.3rem;
+  }
+}

@@ -26,6 +26,9 @@ export default function Footer() {
             <li>
               <Link to="/privacy">Privacy Policy</Link>
             </li>
+            <li>
+              <Link to={{ pathname: "/", hash: "#donate" }}>Donate</Link>
+            </li>
           </ul>
         </div>
 

@@ -20,3 +20,23 @@ export const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 // Shown on Home and About so visitors know a real person runs this.
 // Set it to "" to hide that line.
 export const ORGANIZER_NAME = "Huzaifa Shabir";
+// Donation section. Change prices and account details here only.
+export const DONATION = {
+  pricePerQuran: 1000,
+  currency: "Rs.",
+  accounts: [
+    {
+      method: "EasyPaisa",
+      name: "Huzaifa",
+      numberLabel: "Mobile Number",
+      number: "03400407708",
+    },
+    {
+      method: "Bank Account",
+      bank: "", // write the bank name here, for example "HBL". Empty = line is hidden
+      name: "Huzaifa",
+      numberLabel: "Account Number",
+      number: "123456533244567",
+    },
+  ],
+};

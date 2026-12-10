@@ -28,7 +28,7 @@
   box-sizing: border-box;
 }
 html {
-  scroll-behavior: smooth;
+  /* scroll-behavior: smooth; */
 }
 body {
   margin: 0;
@@ -572,7 +572,6 @@ p {
   display: flex;
   align-items: center;
   gap: 1.5rem;
-  border-bottom: 6px solid var(--gold);
 }
 .counter-number {
   font-family: var(--display);
@@ -712,7 +711,6 @@ p {
   border: 2px solid var(--green);
   border-radius: 14px;
   padding: clamp(1.4rem, 4vw, 2.3rem);
-  box-shadow: 8px 8px 0 var(--gold);
 }
 
 /* Share */
@@ -828,9 +826,7 @@ p {
   .verse {
     padding: 1rem 0 1rem 1.4rem;
   }
-  .form-card {
-    box-shadow: 5px 5px 0 var(--gold);
-  }
+
   .counter-card {
     flex-direction: column;
     align-items: flex-start;
@@ -1055,7 +1051,6 @@ p {
   }
   .form-card {
     padding: 1.2rem;
-    box-shadow: 4px 4px 0 var(--gold);
   }
   .phone-row {
     grid-template-columns: 1fr;
@@ -1084,7 +1079,6 @@ p {
   border: 2px solid var(--green);
   border-radius: 14px;
   padding: clamp(1.4rem, 4vw, 2rem);
-  box-shadow: 8px 8px 0 var(--gold);
   background: var(--paper);
 }
 .donate-card h3 {
@@ -1213,9 +1207,6 @@ p {
   .donate-grid {
     grid-template-columns: 1fr;
     gap: 2rem;
-  }
-  .donate-card {
-    box-shadow: 5px 5px 0 var(--gold);
   }
 }
 /* ================= PART 7: header with Donate button ================= */

@@ -2,6 +2,7 @@ import { Router } from "express";
 import { createHash } from "node:crypto";
 import QuranRequest from "../models/QuranRequest.js";
 import RateHit from "../models/RateHit.js";
+import { appendToSheet } from "../lib/sheet.js";
 
 const router = Router();
 
@@ -126,6 +127,7 @@ router.post("/", limiter, async (req, res, next) => {
     } catch (err) {
       console.error("Could not record rate hit:", err.message);
     }
+    await appendToSheet(clean);
 
     res.status(201).json({ message: "Request saved.", id: saved._id });
   } catch (err) {

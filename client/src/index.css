@@ -1219,3 +1219,36 @@ p {
     font-size: 1.3rem;
   }
 }
+/* ================= PART 8: remember details ================= */
+.remember-note {
+  margin: 0.35rem 0 0 2.05rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.remember-row .link-btn {
+  margin-left: 2.05rem;
+}
+/* ================= PART 9: loading spinner on the button ================= */
+.spinner {
+  width: 1.1em;
+  height: 1.1em;
+  flex-shrink: 0;
+  margin-right: 0.6rem;
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* For people who prefer less motion: the circle turns more slowly */
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
+  }
+}

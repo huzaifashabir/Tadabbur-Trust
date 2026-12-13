@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { API_URL } from "../config.js";
 import { buildWhatsAppUrl } from "../lib/whatsapp.js";
+import { loadDetails, saveDetails, clearDetails } from "../lib/savedDetails.js";
+
 // What the form holds when it first opens
 const START = {
   name: "",
@@ -22,8 +24,9 @@ function readPhone(values) {
   let digits = values.phoneNumber.replace(/\D/g, "").replace(/^0+/, "");
   // IMPROVEMENT: many people type 923400407708 even though +92 is already there.
   // We remove the extra 92 for them instead of showing an error.
-  if (code === "+92" && digits.length === 12 && digits.startsWith("92"))
+  if (code === "+92" && digits.length === 12 && digits.startsWith("92")) {
     digits = digits.slice(2);
+  }
   return { code, digits };
 }
 
@@ -51,7 +54,6 @@ function validate(values) {
       "Number 0 ke baghair likhein, jaise 3400407708 (10 hindsay).";
   } else if (!/^\+\d{8,15}$/.test(code + digits)) {
     // IMPROVEMENT: the same rule as the server (8 to 15 digits in total).
-    // The old rule let short numbers pass here and fail on the server.
     errors.phoneNumber = "Barah-e-meherbani sahi phone number likhein.";
   }
 
@@ -97,28 +99,16 @@ function Field({ id, label, optional, error, children }) {
 }
 
 export default function RequestForm() {
-  const [sentUrl, setSentUrl] = useState(""); // filled ONLY after the server saved the request
-  const sentRef = useRef(null);
-
-  // When saved, move keyboard and screen-reader focus to the "saved" message
-  useEffect(() => {
-    if (sentUrl) sentRef.current?.focus();
-  }, [sentUrl]);
-
-  // "Make another request": clear everything and show the form again
-  function startAnother() {
-    setValues(START);
-    setErrors({});
-    setServerError("");
-    setSentUrl("");
-  }
   const formRef = useRef(null);
   const submittingRef = useRef(false); // stops a double click at once
-  const [values, setValues] = useState(START);
+
+  // If details were saved before, the form starts with them already filled in
+  const [values, setValues] = useState(() => ({ ...START, ...loadDetails() }));
+  const [remember, setRemember] = useState(() => loadDetails() !== null); // is the "remember" box ticked?
+  const [hasSaved, setHasSaved] = useState(() => loadDetails() !== null); // is something saved on this device?
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [slow, setSlow] = useState(false); // true when the server is slow to answer
   const [editCode, setEditCode] = useState(false);
 
   // Change one field, and clear that field's error message
@@ -131,6 +121,15 @@ export default function RequestForm() {
     const current = parseInt(values.quantity, 10) || 1;
     const next = Math.min(MAX_QUANTITY, Math.max(1, current + step));
     setField("quantity", String(next));
+  }
+
+  // "Saved details hata dein": delete what we remembered and empty the form
+  function forget() {
+    clearDetails();
+    setHasSaved(false);
+    setRemember(false);
+    setValues(START);
+    setErrors({});
   }
 
   async function handleSubmit(e) {
@@ -161,10 +160,8 @@ export default function RequestForm() {
       agreementAccepted: true,
     };
 
-    // IMPROVEMENT: free servers (Render) fall asleep and need up to a minute to
-    // wake up. After 6 seconds we tell the person to wait, and after 60 seconds
-    // we stop waiting. Retrying is safe: the server ignores duplicates.
-    const slowTimer = setTimeout(() => setSlow(true), 6000);
+    // After 60 seconds we stop waiting. Retrying is safe: the server ignores duplicates.
+    let saved = false; // becomes true only when the server saved the request
     const controller = new AbortController();
     const abortTimer = setTimeout(() => controller.abort(), 60000);
 
@@ -196,11 +193,30 @@ export default function RequestForm() {
         return;
       }
 
-      // SAVED. Only now do we prepare WhatsApp. The thank-you page opens it.
       // SAVED. Only now do we open WhatsApp.
       const url = buildWhatsAppUrl(payload);
-      setSentUrl(url); // shows the "saved" message with a backup button
-      window.location.href = url; // opens WhatsApp right away
+
+      // Remember (or forget) the details on this device, as the visitor chose
+      if (remember) {
+        saveDetails({
+          name: payload.name,
+          countryCode: code,
+          phoneNumber: digits, // the cleaned number, without the leading 0
+          address: payload.address,
+        });
+        setHasSaved(true);
+      } else {
+        clearDetails();
+        setHasSaved(false);
+      }
+
+      // Clear the form, so nobody sends the same request twice by mistake.
+      // (If the visitor chose "remember", their name, phone and address come back.)
+      setValues({ ...START, ...loadDetails() });
+      setErrors({});
+
+      saved = true;
+      window.location.href = url; // go straight to WhatsApp: nothing else is shown
     } catch (err) {
       setServerError(
         err.name === "AbortError"
@@ -208,45 +224,22 @@ export default function RequestForm() {
           : "Server se rabta nahi ho saka. Apna internet check karein aur dobara koshish karein.",
       );
     } finally {
-      clearTimeout(slowTimer);
       clearTimeout(abortTimer);
-      submittingRef.current = false;
-      setSubmitting(false);
-      setSlow(false);
+      const release = () => {
+        submittingRef.current = false;
+        setSubmitting(false);
+      };
+      // After a save we keep showing "loading" while the phone switches to WhatsApp.
+      // If WhatsApp did not open, the button is freed again after 4 seconds.
+      if (saved) setTimeout(release, 4000);
+      else release();
     }
   }
 
   // Links an input to its error message for screen readers
   const describe = (id) => (errors[id] ? `${id}-error` : undefined);
   const qtyNumber = parseInt(values.quantity, 10) || 1;
-  // After saving, this message replaces the form
-  if (sentUrl) {
-    return (
-      <div className="sent-box" role="status" tabIndex={-1} ref={sentRef}>
-        <h3>JazakAllah Khair! Aap ki request save ho gayi.</h3>
-        <p>
-          Aakhri qadam: WhatsApp mein tayyar message <strong>send</strong>{" "}
-          karein. Delivery ki baat WhatsApp par hogi. Agar WhatsApp khud nahi
-          khula to neeche button dabayein.
-        </p>
-        <a
-          className="btn btn-gold btn-large btn-block"
-          href={sentUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Open WhatsApp
-        </a>
-        <button
-          type="button"
-          className="btn btn-outline btn-block"
-          onClick={startAnother}
-        >
-          Dusri request bharein
-        </button>
-      </div>
-    );
-  }
+
   return (
     // noValidate: we show our own messages, not the browser's popups
     <form
@@ -254,6 +247,7 @@ export default function RequestForm() {
       onSubmit={handleSubmit}
       noValidate
       ref={formRef}
+      aria-busy={submitting}
     >
       {serverError && (
         <div className="form-alert" role="alert">
@@ -375,8 +369,9 @@ export default function RequestForm() {
             }
             // empty or 0? put 1 back when the person leaves the box
             onBlur={() => {
-              if (!values.quantity || Number(values.quantity) < 1)
+              if (!values.quantity || Number(values.quantity) < 1) {
                 setField("quantity", "1");
+              }
             }}
             aria-invalid={Boolean(errors.quantity)}
             aria-describedby={describe("quantity")}
@@ -414,16 +409,44 @@ export default function RequestForm() {
         )}
       </div>
 
+      {/* Remember my details on this device (the visitor chooses) */}
+      <div className="field remember-row">
+        <label className="agree">
+          <input
+            type="checkbox"
+            checked={remember}
+            onChange={(e) => setRemember(e.target.checked)}
+          />
+          <span>
+            Agli baar ke liye mera naam, phone aur address is device par yaad
+            rakhein.
+          </span>
+        </label>
+        <p className="remember-note">
+          Yaad rakhne wali copy sirf aap ke browser mein hoti hai. Yeh option
+          sirf apni personal device par chunein.
+        </p>
+        {/* shown only when something is saved on this device */}
+        {hasSaved && (
+          <button type="button" className="link-btn" onClick={forget}>
+            Saved details hata dein
+          </button>
+        )}
+      </div>
+
       <button
         type="submit"
         className="btn btn-green btn-block"
         disabled={submitting}
       >
-        {submitting
-          ? slow
-            ? "Server jaag raha hai, thora intezar karein..."
-            : "Request save ho rahi hai..."
-          : "Submit Request"}
+        {submitting ? (
+          <>
+            <span className="spinner" aria-hidden="true" />
+            Loading and opening WhatsApp...
+          </>
+        ) : (
+          "Submit Request"
+        )}
       </button>
       <p className="form-note">
         Request save hone ke baad WhatsApp khulega. Message aap ko khud send
